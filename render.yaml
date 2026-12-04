@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: copilot-incident-investigation
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm ci --include=dev && npm test && npm run build
+    startCommand: node server/public-demo.mjs
+    autoDeployTrigger: off
+    envVars:
+      - key: NODE_VERSION
+        value: "24"

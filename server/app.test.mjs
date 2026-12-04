@@ -3,7 +3,27 @@ import assert from 'node:assert/strict';
 import request from 'supertest';
 import { createApp } from './app.mjs';
 import { createAnalyst } from './analyst.mjs';
-import { createPublicDemo } from './public-demo.mjs';
+import { createPublicDemo, startPublicDemo } from './public-demo.mjs';
+import { once } from 'node:events';
+
+test('public demo startup supports Render without enabling AI or weakening host checks', async () => {
+  for (const render of [false, true]) {
+    const server = startPublicDemo(render
+      ? { RENDER: 'true', RENDER_EXTERNAL_URL: 'https://demo.onrender.com', PORT: '0' }
+      : { PUBLIC_DEMO_ORIGIN: 'https://demo.onrender.com', PORT: '0' });
+    try {
+      await once(server, 'listening');
+      assert.equal(server.address().address, render ? '0.0.0.0' : '127.0.0.1');
+      await request(server).get('/api/state').set('Host', 'foreign.example').expect(403);
+      const state = await request(server).get('/api/state').set('Host', 'demo.onrender.com').expect(200);
+      assert.equal(state.body.copilotAvailable, false);
+      assert.equal(state.body.aiConfigured, false);
+    } finally {
+      await new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
+    }
+  }
+  assert.throws(() => startPublicDemo({ PORT: 'invalid' }), /Invalid public preview port/);
+});
 
 test('public demo isolates sessions, rejects foreign access and has no AI analyst', async () => {
   const app = createPublicDemo({ publicOrigin: 'https://demo.example', maxSessions: 2 });

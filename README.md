@@ -24,6 +24,16 @@ npm run test:e2e
 
 Browser tests require the running server on port 4175, or `DEMO_URL` set to its URL. They reset the shared in-memory demo session. `npm start` serves the production build after `npm run build`.
 
+## Hosted Public Preview
+
+[Deploy the free replay-only preview on Render](https://render.com/deploy?repo=https://github.com/jayasri-1702/copilot-incident-investigation).
+
+Sign in to Render, authorize access only to this repository, and confirm the Free service defined in `render.yaml`. After deployment is Live, use the HTTPS URL shown by Render in the submission. Do not add Copilot tokens, Azure keys, or production credentials. The hosted entry point is `server/public-demo.mjs`, not `npm start`.
+
+Render supplies `RENDER_EXTERNAL_URL` and `PORT`; only on Render does this preview bind to `0.0.0.0`. The existing localhost-only application and public host/origin checks remain unchanged. Each visitor receives an independent in-memory replay session. Live Copilot is disabled in this public preview.
+
+The hosted URL does not depend on the laptop or Cloudflare Quick Tunnel. Keep the service enabled through at least December 14, 2026 for the ten-day submission window. Free hosting is not an uptime guarantee: Render sleeps after 15 idle minutes, and waking can take about a minute. Sessions reset on sleep, restart, or redeploy. Free instance hours and bandwidth are limited across the Render workspace; check Billing usage and avoid approving paid upgrades or overages. Automatic redeploys are disabled for the judging window.
+
 ## Four Scenarios
 
 | Scenario | Decision | Boundary |

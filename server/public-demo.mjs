@@ -52,6 +52,15 @@ export function createPublicDemo({ publicOrigin, maxSessions = 100 } = {}) {
   return app;
 }
 
+export function startPublicDemo(env = process.env) {
+  const publicOrigin = env.PUBLIC_DEMO_ORIGIN || env.RENDER_EXTERNAL_URL;
+  const port = Number(env.PORT ?? 4177);
+  const host = env.RENDER === 'true' ? '0.0.0.0' : '127.0.0.1';
+  if (!Number.isInteger(port) || port < 0 || port > 65535) throw new Error('Invalid public preview port.');
+  return createPublicDemo({ publicOrigin }).listen(port, host);
+}
+
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  createPublicDemo({ publicOrigin: process.env.PUBLIC_DEMO_ORIGIN }).listen(4177, '127.0.0.1', () => console.log('Credential-free public preview backend listening on 127.0.0.1:4177'));
+  const server = startPublicDemo();
+  server.on('listening', () => console.log(`Credential-free public preview listening on ${server.address().address}:${server.address().port}`));
 }
