@@ -1,0 +1,9 @@
+{
+  "servers": {
+    "signaldesk-evidence": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["${workspaceFolder}/server/mcp.mjs"]
+    }
+  }
+}
